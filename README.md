@@ -267,3 +267,11 @@ compose_protocol_chain("x402", "99", {})   # raises ProtocolError (fail-closed)
 ## Licence
 
 Apache-2.0. Canonicalisation follows RFC 8785 (JCS).
+
+## Related
+
+<!-- related:begin -->
+- [`algovoi-keystone`](https://github.com/chopmob-cloud/algovoi-keystone): the Keystone L2 SDK for building, governing and verifying agent actions
+- [`algovoi-execution-ref`](https://github.com/chopmob-cloud/algovoi-execution-ref): decision-bound execution evidence bound to the keystone
+- [`algovoi-substrate`](https://github.com/chopmob-cloud/algovoi-substrate): the JCS (RFC 8785) canonicalisation substrate underneath
+<!-- related:end -->
