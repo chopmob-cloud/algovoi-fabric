@@ -149,7 +149,7 @@ sealed entry those protections produce; it does not perform them in the core.
 
 The architecture — how Keystone sits inside Fabric as the trust substrate — is
 specified in [ARCHITECTURE.md](ARCHITECTURE.md), with every claim cited to source
-and re-proven by [`proofs/spine_proof.py`](proofs/spine_proof.py): **61 properties,
+and re-proven by [`proofs/spine_proof.py`](proofs/spine_proof.py): **62 properties,
 each proven green on valid input and red on a planted defect** against the
 published packages (one command, usable as a gate).
 
@@ -157,35 +157,28 @@ The core is proven against the **published** packages (`algovoi-keystone` 0.6.0,
 `algovoi-pef` 0.1.2, `algovoi-substrate` 0.5.1, `algovoi-keystone-connect` 0.5.0,
 `algovoi-keystone-agent` 0.5.0), not a private fork:
 
-- **139 tests** — 135 passed, 4 skipped placeholders: 12 chain core, 12 full
-  journey, 37 protocol conformance (4 skipped), 28 AC2 consent, 28 security
-  hardening, 22 AI protection (av-agent). Each protection is green on valid input
-  and red on a planted defect.
+- **141 tests** — 137 passed, 4 skipped (the known-protocol cases of the
+  fail-closed test): 12 chain core, 12 full journey, 39 protocol conformance
+  (4 skipped), 28 AC2 consent, 28 security hardening, 22 AI protection (av-agent).
+  Each protection is green on valid input and red on a planted defect.
 - **Byte-exact contract**: the composer reproduces the published
   `keystone-golden.json` references exactly, and the AV-VCS `binding_ref` is
   byte-identical to the canonical `keystone_ref` `archive:bind` preimage used by
   the public bridge.
-- **Mutation self-test**: dropping the composer's ref anchoring turns 3 core
-  tests red; dropping the journey's archive-binding recompute turns 3 journey
-  tests red; trusting the envelope's claimed execution reference instead of the
-  chain's verified one turns 1 journey test red. Restoring returns 24 green,
-  bytes identical.
-- **Protocol gate mutation**: inverting the version-membership test turns 13
-  conformance tests red; restoring returns them green — proven both on the
-  source tree and on the *installed* wheel.
-- **AI-protection mutation**: each of the 12 av-agent guards (BLOCK refusal,
-  inert-policy coverage, no-firing refusal, behaviour_ref / event_ref /
-  binding_ref / policy_ref recompute, execution-ref match, verdict==strongest,
-  re-execution identity, and both journey wirings) disabled in turn makes its own
-  isolating test red; restoring returns 22 green, bytes identical.
-- **Clean-room build (VM2)**: the wheel is built from the staged source,
-  installed into a fresh `python:3.12-slim` container with dependencies pulled
-  from PyPI, and the suite runs against the installed package — 135 passed,
-  4 skipped; the spine proof reports 61/61. The installed-wheel negative control
-  goes red on the planted mutant and green on restore.
+- **Mutation self-test**: every one of the 62 spine properties carries a planted
+  defect that must turn it red, and the proof reports 62/62 green on valid input
+  and red on each defect. Inverting the protocol version-membership gate turns
+  25 conformance tests red; restoring returns them green, bytes identical.
+- **Clean-room build**: the wheel is built from the staged source, installed
+  into a fresh `python:3.12-slim` container on a clean-room build host with
+  dependencies pulled from PyPI, and the suite runs against the installed
+  package — 137 passed, 4 skipped; the spine proof reports 62/62. The
+  installed-wheel negative control (forcing `verify()` to accept a tampered
+  chain) turns the tamper properties red and returns green on restore.
 - **Independent review**: Mistral (gating) and Claude (second opinion) both
   return CLEAN; the gating reviewer was first proven to BLOCK a planted
-  inverted-version-gate mutant. `bandit` reports no issues.
+  fail-open mutant. `bandit` reports no issues across 725 lines; a secret scan
+  over the 51 shipped files finds none, calibrated with a planted-secret control.
 
 Proven properties: tamper-evidence; fail-closed on forward/unknown references,
 duplicate names and empty chains; scope-widening rejected; revocation cascade
